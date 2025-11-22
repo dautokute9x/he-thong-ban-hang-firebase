@@ -1,0 +1,106 @@
+/* === TỆP SHOP.STYLE.CSS (ĐÃ CẬP NHẬT) === */
+
+body {
+  background-color: #f8f9fa;
+}
+
+/* Thẻ sản phẩm của cửa hàng */
+.shop-product-card {
+  transition: all 0.3s ease;
+}
+.shop-product-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+.shop-product-card .card-img-top {
+  height: 220px;
+  object-fit: cover;
+}
+.shop-product-card .card-price {
+  font-size: 1.25rem;
+  font-weight: bold;
+  color: #dc3545; /* Màu đỏ */
+}
+
+/* Giỏ hàng */
+#cart-items-container .cart-item {
+  display: flex;
+  align-items: center;
+  margin-bottom: 15px;
+}
+#cart-items-container .cart-item img {
+  width: 60px;
+  height: 60px;
+  object-fit: cover;
+  border-radius: 5px;
+  margin-right: 15px;
+}
+#cart-items-container .cart-item-info {
+  flex-grow: 1;
+}
+#cart-items-container .cart-item-info h6 {
+  margin-bottom: 0;
+}
+#cart-items-container .cart-item-price {
+  font-weight: bold;
+}
+
+/* ================================== */
+/* CSS MỚI CHO SIDEBAR DANH MỤC */
+/* ================================== */
+.category-filter {
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+.category-filter:hover {
+  background-color: #f0f0f0;
+}
+.category-filter.active {
+  background-color: #007bff;
+  color: white;
+  font-weight: bold;
+}
+.category-filter .fas {
+  margin-right: 8px;
+  width: 20px; /* Căn chỉnh các icon */
+}
+
+/* CSS MỚI CHO BANNER */
+.carousel-item img {
+  height: 350px;
+  object-fit: cover;
+}
+/* ================================== */
+/* CSS CHO TOP BAR MARQUEE */
+/* ================================== */
+.top-bar-marquee {
+  background-color: #dc3545; /* Màu đỏ nổi bật (hoặc đổi thành #ffc107 cho màu vàng) */
+  color: white;
+  font-size: 0.9rem;
+  padding: 8px 0;
+  overflow: hidden; /* Ẩn phần chữ chạy ra ngoài khung */
+  white-space: nowrap; /* Không cho xuống dòng */
+  position: relative;
+  z-index: 1030;
+}
+
+.marquee-content {
+  display: inline-block;
+  padding-left: 100%; /* Bắt đầu từ ngoài cùng bên phải */
+  animation: marquee 20s linear infinite; /* Chạy trong 20 giây, lặp vô hạn */
+}
+
+/* Định nghĩa chuyển động */
+@keyframes marquee {
+  0% {
+    transform: translateX(0); /* Vị trí bắt đầu */
+  }
+  100% {
+    transform: translateX(-100%); /* Chạy sang trái cho đến khi hết chữ */
+  }
+}
+
+/* Khi di chuột vào thì dừng chạy để khách đọc */
+.top-bar-marquee:hover .marquee-content {
+  animation-play-state: paused;
+}

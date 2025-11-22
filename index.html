@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Admin Panel (Firebase)</title>
+
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css"
+    />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div id="login-screen" class="container">
+      <div class="row min-vh-100 justify-content-center align-items-center">
+        <div class="col-md-5 col-lg-4">
+          <div class="card shadow-lg border-0">
+            <div class="card-body p-4 p-md-5">
+              <h3 class="text-center mb-4">
+                <i class="fas fa-user-shield"></i> Admin Login
+              </h3>
+              <form id="login-form">
+                <div class="form-floating mb-3">
+                  <input
+                    type="email"
+                    class="form-control"
+                    id="loginEmail"
+                    placeholder="name@example.com"
+                    required
+                  />
+                  <label for="loginEmail">Email</label>
+                </div>
+                <div class="form-floating mb-3">
+                  <input
+                    type="password"
+                    class="form-control"
+                    id="loginPassword"
+                    placeholder="Password"
+                    required
+                  />
+                  <label for="loginPassword">Mật khẩu</label>
+                </div>
+                <div class="d-grid">
+                  <button
+                    type="submit"
+                    id="btnLogin"
+                    class="btn btn-primary btn-lg"
+                  >
+                    Đăng Nhập
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="app-screen" class="d-none">
+      <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container-fluid">
+          <a class="navbar-brand" href="#"
+            ><i class="fas fa-store"></i> Quản Lý Cửa Hàng</a
+          >
+          <button
+            class="navbar-toggler"
+            type="button"
+            data-bs-toggle="collapse"
+            data-bs-target="#navbarNav"
+          >
+            <span class="navbar-toggler-icon"></span>
+          </button>
+          <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+              <li class="nav-item">
+                <button id="btnShowDashboard" class="nav-link active">
+                  <i class="fas fa-chart-line"></i> Tổng Quan
+                </button>
+              </li>
+              <li class="nav-item">
+                <button id="btnShowProducts" class="nav-link">
+                  <i class="fas fa-box"></i> Sản Phẩm
+                </button>
+              </li>
+              <li class="nav-item">
+                <button id="btnShowOrders" class="nav-link">
+                  <i class="fas fa-shopping-cart"></i> Đơn Hàng
+                </button>
+              </li>
+              <li class="nav-item">
+                <button id="btnShowCustomers" class="nav-link">
+                  <i class="fas fa-users"></i> Khách Hàng
+                </button>
+              </li>
+              <li class="nav-item">
+                <button id="btnShowBanners" class="nav-link">
+                  <i class="fas fa-image"></i> Banners
+                </button>
+              </li>
+            </ul>
+            <div class="navbar-nav ms-auto">
+              <button id="btnLogout" class="btn btn-danger btn-sm">
+                <i class="fas fa-sign-out-alt"></i> Đăng Xuất
+              </button>
+            </div>
+          </div>
+        </div>
+      </nav>
+
+      <main class="container my-4">
+        <section id="pageDashboard" class="page active">
+          <h2 class="mb-3 border-bottom pb-2">Tổng Quan</h2>
+          <div class="row">
+            <div class="col-md-8 mb-3">
+              <div class="card shadow-sm h-100">
+                <div class="card-header bg-light">Thống kê đơn hàng</div>
+                <div class="card-body" style="height: 300px">
+                  <canvas id="orderStatusChart"></canvas>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="card text-white bg-primary mb-3">
+                <div class="card-body">
+                  <h5 class="card-title">Khách Hàng</h5>
+                  <h2 class="card-text fw-bold" id="totalCustomersStat">0</h2>
+                </div>
+              </div>
+              <div class="card text-white bg-success mb-3">
+                <div class="card-body">
+                  <h5 class="card-title">Doanh Thu</h5>
+                  <h2 class="card-text fw-bold" id="totalRevenueStat">0 VNĐ</h2>
+                </div>
+              </div>
+              <div class="card text-white bg-info mb-3">
+                <div class="card-body">
+                  <h5 class="card-title">Sản Phẩm</h5>
+                  <h2 class="card-text fw-bold" id="totalProductsStat">0</h2>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="pageProducts" class="page">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2>Sản Phẩm</h2>
+            <button
+              class="btn btn-primary"
+              data-bs-toggle="modal"
+              data-bs-target="#productModal"
+              id="btnOpenAddProduct"
+            >
+              <i class="fas fa-plus"></i> Thêm Mới
+            </button>
+          </div>
+          <div class="mb-3">
+            <input
+              type="text"
+              id="searchProducts"
+              class="form-control"
+              placeholder="Tìm kiếm sản phẩm..."
+            />
+          </div>
+          <div
+            id="productListContainer"
+            class="row row-cols-1 row-cols-md-3 row-cols-lg-4 g-4"
+          ></div>
+        </section>
+
+        <section id="pageOrders" class="page">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2>Đơn Hàng</h2>
+            <button
+              class="btn btn-primary"
+              data-bs-toggle="modal"
+              data-bs-target="#orderModal"
+              id="btnOpenAddOrder"
+            >
+              <i class="fas fa-plus"></i> Tạo Đơn
+            </button>
+          </div>
+          <div class="mb-3">
+            <input
+              type="text"
+              id="searchOrders"
+              class="form-control"
+              placeholder="Tìm kiếm đơn hàng..."
+            />
+          </div>
+          <div class="table-responsive shadow-sm">
+            <table class="table table-hover align-middle mb-0">
+              <thead class="table-light">
+                <tr>
+                  <th>Mã</th>
+                  <th>Khách</th>
+                  <th>Ngày</th>
+                  <th>Trạng Thái</th>
+                  <th>Tiền</th>
+                  <th class="text-end">Hành Động</th>
+                </tr>
+              </thead>
+              <tbody id="orderTableBody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="pageCustomers" class="page">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2>Khách Hàng</h2>
+            <button
+              class="btn btn-primary"
+              data-bs-toggle="modal"
+              data-bs-target="#customerModal"
+              id="btnOpenAddCustomer"
+            >
+              <i class="fas fa-plus"></i> Thêm Mới
+            </button>
+          </div>
+          <div class="mb-3">
+            <input
+              type="text"
+              id="searchCustomers"
+              class="form-control"
+              placeholder="Tìm kiếm khách hàng..."
+            />
+          </div>
+          <div class="table-responsive shadow-sm">
+            <table class="table table-hover align-middle mb-0">
+              <thead class="table-light">
+                <tr>
+                  <th>Mã</th>
+                  <th>Tên</th>
+                  <th>Email</th>
+                  <th>SĐT</th>
+                  <th>Chi Tiêu</th>
+                  <th class="text-end">Hành Động</th>
+                </tr>
+              </thead>
+              <tbody id="customerTableBody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="pageBanners" class="page">
+          <h2 class="mb-3">Quản lý Banner</h2>
+          <form id="bannerForm" class="card card-body mb-4 shadow-sm">
+            <div class="input-group">
+              <input
+                type="text"
+                class="form-control"
+                id="bannerImageURL"
+                placeholder="Link ảnh banner..."
+                required
+              />
+              <button type="submit" class="btn btn-success">Thêm</button>
+            </div>
+          </form>
+          <div class="table-responsive shadow-sm">
+            <table class="table table-hover align-middle mb-0">
+              <thead class="table-light">
+                <tr>
+                  <th>Ảnh</th>
+                  <th>Link</th>
+                  <th class="text-end">Hành Động</th>
+                </tr>
+              </thead>
+              <tbody id="bannerTableBody"></tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <div class="modal fade" id="productModal" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title" id="productModalLabel">Sản Phẩm</h5>
+            <button
+              type="button"
+              class="btn-close"
+              data-bs-dismiss="modal"
+            ></button>
+          </div>
+          <div class="modal-body">
+            <form id="productForm">
+              <input type="hidden" id="editProductId" />
+              <div class="row g-3">
+                <div class="col-md-6">
+                  <label class="form-label">Tên:</label
+                  ><input
+                    type="text"
+                    class="form-control"
+                    id="productName"
+                    required
+                  />
+                </div>
+                <div class="col-md-3">
+                  <label class="form-label">Giá:</label
+                  ><input
+                    type="number"
+                    class="form-control"
+                    id="productPrice"
+                    required
+                  />
+                </div>
+                <div class="col-md-3">
+                  <label class="form-label">Kho:</label
+                  ><input
+                    type="number"
+                    class="form-control"
+                    id="productStock"
+                    required
+                  />
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">Danh mục:</label
+                  ><select id="productCategory" class="form-select">
+                    <option value="dienthoai">Điện thoại</option>
+                    <option value="laptop">Laptop</option>
+                    <option value="phukien">Phụ kiện</option>
+                    <option value="amthanh">Âm thanh</option>
+                  </select>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">Link Ảnh:</label
+                  ><input
+                    type="text"
+                    class="form-control"
+                    id="productImageURL"
+                  />
+                </div>
+                <div class="col-12">
+                  <label class="form-label">Mô Tả:</label
+                  ><textarea
+                    class="form-control"
+                    id="productDescription"
+                    rows="3"
+                  ></textarea>
+                </div>
+              </div>
+              <div class="text-end mt-3">
+                <button
+                  type="button"
+                  class="btn btn-secondary"
+                  data-bs-dismiss="modal"
+                >
+                  Đóng
+                </button>
+                <button
+                  type="submit"
+                  id="btnSubmitProduct"
+                  class="btn btn-primary"
+                >
+                  Lưu
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal fade" id="orderModal" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title" id="orderModalLabel">Đơn Hàng</h5>
+            <button
+              type="button"
+              class="btn-close"
+              data-bs-dismiss="modal"
+            ></button>
+          </div>
+          <div class="modal-body">
+            <form id="orderForm">
+              <input type="hidden" id="editOrderId" />
+              <div class="row g-3">
+                <div class="col-md-6">
+                  <label class="form-label">Khách:</label
+                  ><input
+                    type="text"
+                    class="form-control"
+                    id="orderCustomerName"
+                    required
+                  />
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">Ngày:</label
+                  ><input
+                    type="date"
+                    class="form-control"
+                    id="orderDate"
+                    required
+                  />
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">Tiền:</label
+                  ><input
+                    type="number"
+                    class="form-control"
+                    id="orderAmount"
+                    required
+                  />
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">Trạng Thái:</label
+                  ><select class="form-select" id="orderStatus">
+                    <option value="pending">Đang xử lý</option>
+                    <option value="completed">Hoàn thành</option>
+                    <option value="cancelled">Đã hủy</option>
+                  </select>
+                </div>
+              </div>
+              <div class="text-end mt-3">
+                <button
+                  type="button"
+                  class="btn btn-secondary"
+                  data-bs-dismiss="modal"
+                >
+                  Đóng
+                </button>
+                <button
+                  type="submit"
+                  id="btnSubmitOrder"
+                  class="btn btn-primary"
+                >
+                  Lưu
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal fade" id="customerModal" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title" id="customerModalLabel">Khách Hàng</h5>
+            <button
+              type="button"
+              class="btn-close"
+              data-bs-dismiss="modal"
+            ></button>
+          </div>
+          <div class="modal-body">
+            <form id="customerForm">
+              <input type="hidden" id="editCustomerId" />
+              <div class="mb-3">
+                <label class="form-label">Tên:</label
+                ><input
+                  type="text"
+                  class="form-control"
+                  id="customerName"
+                  required
+                />
+              </div>
+              <div class="mb-3">
+                <label class="form-label">Email:</label
+                ><input
+                  type="email"
+                  class="form-control"
+                  id="customerEmail"
+                  required
+                />
+              </div>
+              <div class="mb-3">
+                <label class="form-label">SĐT:</label
+                ><input type="tel" class="form-control" id="customerPhone" />
+              </div>
+              <div class="text-end">
+                <button
+                  type="button"
+                  class="btn btn-secondary"
+                  data-bs-dismiss="modal"
+                >
+                  Đóng
+                </button>
+                <button
+                  type="submit"
+                  id="btnSubmitCustomer"
+                  class="btn btn-primary"
+                >
+                  Lưu
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div
+      class="modal fade"
+      id="orderDetailModal"
+      tabindex="-1"
+      aria-hidden="true"
+    >
+      <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+          <div class="modal-header bg-light">
+            <h5 class="modal-title">
+              <i class="fas fa-file-invoice"></i> Chi Tiết Đơn Hàng
+              <span id="detailOrderId" class="text-primary fw-bold"></span>
+            </h5>
+            <button
+              type="button"
+              class="btn-close"
+              data-bs-dismiss="modal"
+            ></button>
+          </div>
+          <div class="modal-body p-4">
+            <div class="row mb-3">
+              <div class="col-6">
+                <h6 class="fw-bold">Khách hàng:</h6>
+                <p class="mb-1" id="detailCustomerName"></p>
+                <p class="mb-1 small" id="detailCustomerEmail"></p>
+                <p class="mb-1 small" id="detailCustomerPhone"></p>
+              </div>
+              <div class="col-6 text-end">
+                <h6 class="fw-bold">Thông tin đơn:</h6>
+                <p class="mb-1" id="detailOrderDate"></p>
+                <div id="detailOrderStatus"></div>
+              </div>
+            </div>
+            <table class="table table-bordered">
+              <thead class="table-light">
+                <tr>
+                  <th>Sản phẩm</th>
+                  <th class="text-end">Giá</th>
+                </tr>
+              </thead>
+              <tbody id="detailItemsTable"></tbody>
+              <tfoot>
+                <tr>
+                  <td class="text-end fw-bold">Tổng cộng:</td>
+                  <td
+                    class="text-end fw-bold text-danger"
+                    id="detailTotalAmount"
+                  ></td>
+                </tr>
+              </tfoot>
+            </table>
+            <p class="text-center text-muted small mt-4">
+              Cảm ơn quý khách đã mua hàng!
+            </p>
+          </div>
+          <div class="modal-footer">
+            <button
+              type="button"
+              class="btn btn-secondary"
+              data-bs-dismiss="modal"
+            >
+              Đóng
+            </button>
+            <button
+              type="button"
+              class="btn btn-primary"
+              onclick="window.print()"
+            >
+              <i class="fas fa-print"></i> In Hóa Đơn
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-auth-compat.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>

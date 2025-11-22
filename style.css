@@ -1,0 +1,76 @@
+/* STYLE.CSS */
+
+/* Ẩn khi chưa đăng nhập */
+.d-none {
+  display: none !important;
+}
+
+/* Tab Content Animation */
+.page {
+  display: none;
+}
+.page.active {
+  display: block;
+  animation: fadeIn 0.3s;
+}
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Navbar Link */
+.nav-link {
+  cursor: pointer;
+}
+
+/* Status Badges */
+.status-completed {
+  background-color: #198754;
+  color: white;
+  padding: 3px 8px;
+  border-radius: 4px;
+  font-size: 0.8em;
+}
+.status-pending {
+  background-color: #ffc107;
+  color: black;
+  padding: 3px 8px;
+  border-radius: 4px;
+  font-size: 0.8em;
+}
+.status-cancelled {
+  background-color: #dc3545;
+  color: white;
+  padding: 3px 8px;
+  border-radius: 4px;
+  font-size: 0.8em;
+}
+
+/* Print Styles (Ẩn hết trừ Modal khi in) */
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  #orderDetailModal,
+  #orderDetailModal * {
+    visibility: visible;
+  }
+  #orderDetailModal {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+  }
+  .modal-footer,
+  .btn-close {
+    display: none !important;
+  }
+}
